@@ -3,21 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Bumerán</title>
+  <title>Bumerán · Tarjetas de sellos con NFC para negocios locales</title>
+  <meta name="description" content="La tarjeta de sellos de siempre, en el móvil de tus clientes y sin descargar ninguna app. Para cafeterías, peluquerías, centros de estética y comercios de barrio.">
+  <meta property="og:title" content="Bumerán">
+  <meta property="og:description" content="Tarjetas de sellos con NFC para negocios locales.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="application-name" content="Bumerán">
   <meta name="apple-mobile-web-app-title" content="Bumerán">
   <meta name="theme-color" content="#F1F2F3">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
-  <link rel="icon" href="img/bumeran.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Manrope&display=swap">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/app/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/card.css">
+  <link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
-  <div class="page">
+  <div class="page" id="page">
     <div class="lang" id="lang"></div>
 
     <header class="brand" id="brand"></header>
@@ -25,6 +31,7 @@
     <main>
       <p class="status" id="status" role="status"></p>
       <button class="btn btn-secondary" id="retry" data-i18n="retry" hidden></button>
+      <p class="centered" id="home-link" hidden><a href="./" data-i18n="go_home"></a></p>
 
       <!-- Registro, o recuperación de la tarjeta -->
       <form class="panel" id="register" novalidate hidden>
@@ -37,7 +44,10 @@
           <select id="prefix" data-i18n-label="register_prefix"></select>
           <input id="phone" name="phone" type="tel" maxlength="25" autocomplete="tel-national" enterkeyhint="done">
         </div>
-        <label class="check" id="offers-field"><input id="offers" type="checkbox"><span id="offers-text"></span></label>
+        <div id="offers-field">
+          <p class="small" id="offers-notice"></p>
+          <label class="check"><input id="offers" type="checkbox"><span id="offers-text"></span></label>
+        </div>
         <p class="error" id="register-error" role="alert"></p>
         <button class="btn" type="submit" data-i18n="register_continue"></button>
         <button class="btn btn-link" id="register-mode" type="button"></button>
@@ -51,12 +61,20 @@
         <p class="hello" id="hello"></p>
         <p class="count" id="count"></p>
         <div class="stamps" id="stamps" role="img"></div>
+        <p class="surplus" id="surplus"></p>
         <p class="reward" id="reward"></p>
         <p class="notice" id="notice" role="status"></p>
         <button class="btn" id="action" type="button"></button>
+        <button class="btn btn-secondary" id="action-more" type="button" data-i18n="add_stamp" hidden></button>
         <p class="wait" id="wait"></p>
         <button class="btn btn-link" id="save" type="button" data-i18n="save_button"></button>
+        <p class="small card-code"><span data-i18n="card_code"></span> <span class="code" id="code"></span></p>
       </section>
+
+      <div class="install" id="install" hidden>
+        <button class="btn-text" id="install-open" type="button" data-i18n="install_title"></button>
+        <button class="close" id="install-dismiss" type="button" data-i18n-label="install_dismiss">×</button>
+      </div>
 
       <div class="extras" id="extras" hidden>
         <label class="check" id="switch-field"><input id="switch" type="checkbox" role="switch"><span id="switch-text"></span></label>
@@ -72,7 +90,50 @@
         <button class="btn btn-link" id="unsub-close" type="button" data-i18n="unsub_to_card"></button>
       </section>
     </main>
-    <footer class="powered" id="powered" data-i18n="powered_by" hidden></footer>
+    <footer class="powered" id="powered" hidden><i class="bumeran" aria-hidden="true"></i><span data-i18n="powered_by"></span></footer>
+  </div>
+
+  <!-- Portada: la web sin ?n= -->
+  <div class="landing" id="landing" hidden>
+    <header class="site">
+      <span class="wordmark"><i class="bumeran" aria-hidden="true"></i>Bumerán</span>
+      <div class="lang" id="landing-lang"></div>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <h1 data-i18n="home_title"></h1>
+          <p class="lead" data-i18n="home_lead"></p>
+          <a class="btn" id="home-cta" href="#contacto" data-i18n="home_cta"></a>
+          <p class="small" data-i18n="home_customer"></p>
+        </div>
+        <div class="sample" id="home-sample" inert></div>
+      </section>
+      <section>
+        <h2 data-i18n="home_how"></h2>
+        <ol class="steps">
+          <li><h3 data-i18n="home_step1"></h3><p data-i18n="home_step1_text"></p></li>
+          <li><h3 data-i18n="home_step2"></h3><p data-i18n="home_step2_text"></p></li>
+          <li><h3 data-i18n="home_step3"></h3><p data-i18n="home_step3_text"></p></li>
+        </ol>
+      </section>
+      <section class="contact" id="contacto">
+        <h2 data-i18n="home_contact"></h2>
+        <p data-i18n="home_contact_text"></p>
+        <div class="ways">
+          <a class="btn" id="home-whatsapp" target="_blank" rel="noopener" data-i18n="home_whatsapp"></a>
+          <a class="btn btn-secondary" id="home-email" data-i18n="home_email"></a>
+        </div>
+      </section>
+    </main>
+    <footer class="site-foot">
+      <section id="home-legal" hidden>
+        <h2 data-i18n="home_legal"></h2>
+        <dl id="home-legal-data"></dl>
+        <p data-i18n="home_legal_text"></p>
+      </section>
+      <a href="admin/" data-i18n="home_admin"></a>
+    </footer>
   </div>
 
   <!-- Teclado del PIN -->
@@ -81,6 +142,11 @@
     <div id="pin-phone-box" hidden>
       <p class="pin-phone" id="pin-phone"></p>
       <p class="small" data-i18n="pin_check_phone"></p>
+    </div>
+    <div class="stepper" id="pin-count-box" role="group" data-i18n-label="pin_count" hidden>
+      <button type="button" id="pin-less" data-i18n-label="pin_less">−</button>
+      <p><output id="pin-count"></output><span id="pin-count-label"></span></p>
+      <button type="button" id="pin-more" data-i18n-label="pin_more">+</button>
     </div>
     <p class="small" data-i18n="pin_staff"></p>
     <div class="dots" id="pin-dots" role="img"><i></i><i></i><i></i><i></i></div>
@@ -98,8 +164,22 @@
     <p class="notice" id="save-notice" role="status"></p>
     <button class="btn" id="save-share" type="button" data-i18n="save_share"></button>
     <button class="btn" id="save-copy" type="button" data-i18n="save_copy"></button>
-    <p class="small" id="save-code"></p>
     <button class="btn btn-secondary" id="save-close" type="button" data-i18n="close"></button>
+  </dialog>
+
+  <!-- Añadir a la pantalla de inicio -->
+  <dialog id="install-dialog" aria-labelledby="install-dialog-title">
+    <h2 id="install-dialog-title" data-i18n="install_title"></h2>
+    <div class="guide" id="install-ios">
+      <h3>iPhone</h3>
+      <ol><li data-i18n="install_ios1"></li><li data-i18n="install_ios2"></li><li data-i18n="install_ios3"></li></ol>
+      <p class="small" data-i18n="install_ios_note"></p>
+    </div>
+    <div class="guide" id="install-android">
+      <h3>Android</h3>
+      <ol><li data-i18n="install_android1"></li><li data-i18n="install_android2"></li><li data-i18n="install_android3"></li></ol>
+    </div>
+    <button class="btn btn-secondary" id="install-close" type="button" data-i18n="close"></button>
   </dialog>
 
   <script type="module" src="js/card.js"></script>
