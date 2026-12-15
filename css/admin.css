@@ -1,0 +1,101 @@
+.page.wide { max-width: 60rem; }
+.narrow { max-width: 26rem; margin: 0 auto; }
+.topbar { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; }
+.page > .brand h1 { font-size: 1.625rem; }
+.brand select { max-width: 20rem; margin-top: 1rem; }
+main { display: grid; gap: 1.25rem; }
+main > *, .two > * { min-width: 0; }
+
+.alert { padding: 1.125rem 1.25rem; color: var(--on-primary); background: var(--primary); border-radius: .875rem; font-family: var(--plain); }
+.alert strong { display: block; font: 600 1.125rem/1.35 var(--title); font-synthesis: none; margin-bottom: .25rem; }
+.alert strong::before { content: '⚠\FE0E  '; }
+
+.pin-panel { border: 2px solid var(--primary); }
+.pin-panel > div { display: flex; flex-direction: column; gap: .75rem; }
+.pin-panel h2 { font-size: 1.375rem; }
+#new-pin { font-size: 1.75rem; letter-spacing: .5em; text-align: center; padding-left: 1.4em; }
+
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+.tile { padding: 1rem; background: var(--surface); border: 1px solid var(--secondary); border-radius: .875rem; }
+.tile b { display: block; font: 2.125rem/1.1 var(--plain); color: var(--primary); font-variant-numeric: lining-nums; }
+.tile span { font: .9375rem/1.35 var(--plain); }
+
+/* Gráfico */
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; list-style: none; font: .9375rem var(--plain); }
+.legend li { display: flex; align-items: center; gap: .5rem; }
+.key { width: .75rem; height: .75rem; border-radius: 2px; }
+.new { background: var(--secondary); }
+.back { background: var(--primary); }
+
+.chart { position: relative; padding: .5rem 0 1.5rem 2rem; font: .8125rem var(--plain); }
+.plot { position: relative; display: flex; height: 11rem; border-bottom: 1px solid var(--secondary); }
+.grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line-soft); }
+.grid span { position: absolute; right: 100%; top: -.65em; padding-right: .5rem; }
+.day { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.day i { width: min(70%, 1.25rem); }
+.day i:first-child { border-radius: 4px 4px 0 0; }
+.day.on { background: var(--highlight); }
+.day em { position: absolute; top: calc(100% + .375rem); font-style: normal; white-space: nowrap; }
+.tip { position: absolute; top: 0; z-index: 1; padding: .5rem .75rem; background: var(--bg); border: 1px solid var(--primary); border-radius: .5rem; color: var(--primary); white-space: nowrap; pointer-events: none; }
+.tip b, .tip span { display: block; }
+
+/* Tablas */
+.scroll { overflow-x: auto; }
+.tall { max-height: 28rem; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font: 1rem var(--plain); font-variant-numeric: lining-nums tabular-nums; }
+th { position: sticky; top: 0; background: var(--surface); color: var(--primary); font-weight: 400; text-align: left; }
+th, td { padding: .625rem .75rem .625rem 0; border-bottom: 1px solid var(--line); }
+td:first-child { color: var(--primary); overflow-wrap: anywhere; min-width: 7rem; }
+.num { text-align: right; }
+summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; text-decoration: underline; text-underline-offset: .25em; }
+
+.two { display: grid; gap: 1.25rem; align-items: start; }
+.logo-preview .logo { width: 8rem; height: 8rem; }
+
+/* Clientes que no vienen */
+.people { margin: 0; padding: 0; list-style: none; max-height: 28rem; overflow-y: auto; }
+.people li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); font-family: var(--plain); }
+.people b { display: block; font-weight: 400; color: var(--primary); overflow-wrap: anywhere; }
+.people .btn { width: auto; min-height: 2.75rem; padding: .5rem 1.125rem; font-size: 1rem; }
+.form { display: flex; flex-direction: column; gap: .875rem; }
+.pair { display: grid; gap: .875rem; }
+.pair > div { display: flex; flex-direction: column; gap: .875rem; min-width: 0; }
+.bubble { padding: .875rem 1rem; background: var(--bg); border-radius: .25rem .875rem .875rem; font-family: var(--plain); white-space: pre-line; overflow-wrap: anywhere; }
+.code { display: block; font-size: .8125rem; color: var(--text); }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 .75rem; }
+.actions .btn-text { font: .9375rem var(--plain); }
+.nowrap { white-space: nowrap; }
+.warning { padding: .875rem 1rem; border: 2px solid var(--primary); border-radius: .625rem; color: var(--primary); font-family: var(--plain); }
+.long { min-height: 18rem; }
+
+/* Editor de tema */
+.theme { display: grid; gap: 1.5rem; align-items: start; }
+.theme > form { display: flex; flex-direction: column; gap: .875rem; min-width: 0; }
+.color { display: flex; gap: .5rem; }
+input[type=color] { flex: none; width: 4.5rem; padding: .25rem; cursor: pointer; }
+.preview {
+  max-width: 24rem; width: 100%; margin: 0 auto; padding: 1.25rem 1.25rem 1.5rem;
+  font-family: var(--body); color: var(--text); background: var(--bg);
+  border: 1px solid var(--secondary); border-radius: 1.25rem;
+}
+.preview-column > .small { margin-bottom: .75rem; }
+.preview .btn { display: grid; place-items: center; }
+
+/* En el móvil cada cliente es una ficha, para que las acciones queden a la vista */
+@media (max-width: 45.99rem) {
+  #customers tr { display: flex; flex-wrap: wrap; gap: .125rem 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  #customers tr:has(th) { display: none; }
+  #customers td { padding: 0; border: 0; text-align: left; }
+  #customers td:first-child, #customers td:last-child { flex: 1 0 100%; }
+  #customers td[data-label]::before { content: attr(data-label) ': '; }
+  #customers .actions { justify-content: flex-start; }
+}
+
+@media (min-width: 46rem) {
+  .theme { grid-template-columns: 1fr 1fr; }
+  .preview-column { position: sticky; top: 1rem; }
+  .tiles { grid-template-columns: repeat(4, 1fr); }
+  .pair { grid-template-columns: 1fr 1fr; align-items: start; }
+  .two { grid-template-columns: 3fr 2fr; }
+  .pin-panel { display: grid; grid-template-columns: 3fr 2fr; gap: 2rem; align-items: center; }
+}

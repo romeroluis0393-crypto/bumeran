@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bumerán</title>
+  <meta name="application-name" content="Bumerán">
+  <meta name="apple-mobile-web-app-title" content="Bumerán">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F1F2F3">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="../img/bumeran.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Manrope&display=swap">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/card.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div class="page wide">
+    <div class="topbar">
+      <div class="lang" id="lang"></div>
+      <button class="btn-text" id="logout" type="button" data-i18n="logout" hidden></button>
+    </div>
+
+    <header class="brand">
+      <div id="brand"></div>
+      <select id="business" data-i18n-label="admin_business" hidden></select>
+    </header>
+
+    <p class="status" id="status" role="status"></p>
+
+    <form class="panel narrow" id="login" hidden>
+      <label for="email" data-i18n="email"></label>
+      <input id="email" type="email" required autocomplete="username" autocapitalize="none">
+      <label for="password" data-i18n="password"></label>
+      <input id="password" type="password" required autocomplete="current-password">
+      <p class="error" id="login-error" role="alert"></p>
+      <button class="btn" type="submit" data-i18n="login"></button>
+    </form>
+
+    <main id="dash" hidden>
+      <div class="alert" id="alert" role="alert" hidden>
+        <strong id="alert-title"></strong>
+        <p id="alert-text"></p>
+      </div>
+
+      <form class="panel pin-panel" id="pin-form" autocomplete="off">
+        <div>
+          <h2 data-i18n="pin_heading"></h2>
+          <p data-i18n="pin_help"></p>
+          <p class="small" id="pin-failures"></p>
+        </div>
+        <div class="pin-entry">
+          <label for="new-pin" data-i18n="pin_new"></label>
+          <input id="new-pin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" placeholder="····">
+          <button class="btn" type="submit" data-i18n="pin_save"></button>
+          <p class="notice" id="pin-notice" role="status"></p>
+        </div>
+      </form>
+
+      <section class="tiles" id="tiles"></section>
+
+      <section class="panel">
+        <h2 data-i18n="chart_title"></h2>
+        <ul class="legend">
+          <li><i class="key new"></i><span data-i18n="chart_new"></span></li>
+          <li><i class="key back"></i><span data-i18n="chart_back"></span></li>
+        </ul>
+        <div class="chart" id="chart" aria-hidden="true"></div>
+        <details>
+          <summary data-i18n="chart_table"></summary>
+          <div class="scroll"><table id="chart-data"></table></div>
+        </details>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="inactive"></h2>
+        <p class="small" id="inactive-intro"></p>
+        <p class="notice" id="inactive-notice" role="status"></p>
+        <ul class="people" id="inactive"></ul>
+        <details>
+          <summary data-i18n="campaign"></summary>
+          <form class="form" id="campaign-form">
+            <div class="pair">
+              <div>
+                <label for="c-inactive" data-i18n="campaign_inactive"></label>
+                <input id="c-inactive" type="number" inputmode="numeric" min="1" max="365" step="1" required>
+              </div>
+              <div>
+                <label for="c-gap" data-i18n="campaign_gap"></label>
+                <input id="c-gap" type="number" inputmode="numeric" min="1" max="365" step="1" required>
+              </div>
+            </div>
+            <p class="small" data-i18n="campaign_help"></p>
+            <div class="pair">
+              <div>
+                <label for="c-message-es" data-i18n="campaign_es"></label>
+                <textarea id="c-message-es" maxlength="600" required></textarea>
+                <p class="bubble" id="c-preview-es"></p>
+              </div>
+              <div>
+                <label for="c-message-en" data-i18n="campaign_en"></label>
+                <textarea id="c-message-en" maxlength="600" required></textarea>
+                <p class="bubble" id="c-preview-en"></p>
+              </div>
+            </div>
+            <p class="notice" id="campaign-notice" role="status"></p>
+            <button class="btn" type="submit" data-i18n="save"></button>
+          </form>
+        </details>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="customers"></h2>
+        <input id="customers-search" type="search" data-i18n-label="customers_search" data-i18n-placeholder="customers_search">
+        <p class="notice" id="customers-notice" role="status"></p>
+        <div class="scroll tall"><table id="customers"></table></div>
+        <p class="small" id="customers-note"></p>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="theme"></h2>
+        <div class="theme">
+          <form id="theme-form">
+            <div id="theme-colors" hidden></div>
+            <label for="t-font-title" data-i18n="theme_font_title"></label>
+            <select id="t-font-title"></select>
+            <label for="t-font-body" data-i18n="theme_font_body"></label>
+            <select id="t-font-body"></select>
+            <label for="t-tagline" data-i18n="theme_tagline"></label>
+            <input id="t-tagline" type="text" maxlength="60">
+            <label for="t-trim" data-i18n="theme_trim"></label>
+            <select id="t-trim">
+              <option value="none" data-i18n="theme_trim_none"></option>
+              <option value="zigzag" data-i18n="theme_trim_zigzag"></option>
+            </select>
+            <label for="t-icon" data-i18n="theme_icon"></label>
+            <select id="t-icon"></select>
+            <label for="t-monogram" data-i18n="theme_monogram"></label>
+            <select id="t-monogram">
+              <option value="circle" data-i18n="theme_monogram_circle"></option>
+              <option value="wreath" data-i18n="theme_monogram_wreath"></option>
+            </select>
+            <p class="notice" id="theme-contrast" role="status"></p>
+            <p class="notice" id="theme-notice" role="status"></p>
+            <button class="btn" type="submit" data-i18n="theme_save"></button>
+          </form>
+          <div class="preview-column">
+            <p class="small" data-i18n="theme_preview"></p>
+            <div class="preview" id="preview" inert></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="two">
+        <form class="panel" id="settings">
+          <h2 data-i18n="settings"></h2>
+          <label for="s-required" data-i18n="set_required"></label>
+          <input id="s-required" type="number" inputmode="numeric" min="1" max="30" step="1" required>
+          <label for="s-cooldown" data-i18n="set_cooldown"></label>
+          <input id="s-cooldown" type="number" inputmode="numeric" min="0" max="10080" step="1" required aria-describedby="s-cooldown-hint">
+          <p class="small" id="s-cooldown-hint" data-i18n="set_cooldown_hint"></p>
+          <label for="s-reward-es" data-i18n="set_reward_es"></label>
+          <input id="s-reward-es" type="text" maxlength="60" required>
+          <label for="s-reward-en" data-i18n="set_reward_en"></label>
+          <input id="s-reward-en" type="text" maxlength="60" required>
+          <p class="notice" id="settings-notice" role="status"></p>
+          <button class="btn" type="submit" data-i18n="save"></button>
+        </form>
+
+        <section class="panel">
+          <h2 data-i18n="logo"></h2>
+          <div class="logo-preview" id="logo-preview"></div>
+          <label for="logo-file" data-i18n="logo_choose"></label>
+          <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp">
+          <p class="notice" id="logo-notice" role="status"></p>
+          <button class="btn btn-secondary" id="logo-remove" type="button" data-i18n="logo_remove" hidden></button>
+        </section>
+      </div>
+
+      <form class="panel" id="legal-form">
+        <h2 data-i18n="legal"></h2>
+        <p class="warning" data-i18n="legal_warning"></p>
+        <p class="notice" id="legal-missing"></p>
+        <label for="l-name" data-i18n="legal_name"></label>
+        <input id="l-name" type="text" maxlength="120" autocomplete="organization">
+        <div class="pair">
+          <div>
+            <label for="l-tax" data-i18n="legal_tax_id"></label>
+            <input id="l-tax" type="text" maxlength="30" autocomplete="off">
+          </div>
+          <div>
+            <label for="l-email" data-i18n="legal_email"></label>
+            <input id="l-email" type="email" maxlength="120" autocomplete="off">
+          </div>
+        </div>
+        <details>
+          <summary data-i18n="legal_texts"></summary>
+          <div class="form">
+            <p class="small" data-i18n="legal_help"></p>
+            <div class="pair">
+              <div>
+                <label for="l-privacy-es" data-i18n="legal_es"></label>
+                <textarea class="long" id="l-privacy-es" maxlength="20000"></textarea>
+              </div>
+              <div>
+                <label for="l-privacy-en" data-i18n="legal_en"></label>
+                <textarea class="long" id="l-privacy-en" maxlength="20000"></textarea>
+              </div>
+            </div>
+            <button class="btn btn-secondary" id="legal-reset" type="button" data-i18n="legal_reset"></button>
+          </div>
+        </details>
+        <p class="notice" id="legal-notice" role="status"></p>
+        <button class="btn" type="submit" data-i18n="save"></button>
+        <p class="centered"><a id="legal-link" target="_blank" rel="noopener" data-i18n="legal_view"></a></p>
+      </form>
+    </main>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"
+    integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script type="module" src="../js/admin.js"></script>
+</body>
+</html>
