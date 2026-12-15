@@ -1,7 +1,8 @@
 // Tema visual de cada negocio. Los colores base y los derivados por defecto
 // (identidad de Bumerán) están en css/base.css; aquí se sobrescriben.
 
-// Listas cerradas: las mismas que las restricciones de sql/01_schema.sql.
+// Listas cerradas: las mismas que las restricciones de sql/01_schema.sql. Los archivos
+// están en fonts/ y se declaran en css/fonts.css.
 export const TITLE_FONTS = ['Cinzel', 'Cormorant Garamond', 'DM Serif Display', 'Fraunces',
   'Josefin Sans', 'Marcellus', 'Montserrat', 'Outfit', 'Playfair Display'];
 export const BODY_FONTS = ['EB Garamond', 'Karla', 'Lato', 'Manrope', 'Marcellus', 'Marcellus SC',
@@ -10,24 +11,13 @@ export const BODY_FONTS = ['EB Garamond', 'Karla', 'Lato', 'Manrope', 'Marcellus
 export const STAMP_ICONS = ['cup', 'scissors', 'polish', 'comb', 'star', 'heart', 'leaf', 'bolt'];
 
 const SANS = new Set(['Josefin Sans', 'Karla', 'Lato', 'Manrope', 'Montserrat', 'Nunito Sans', 'Outfit', 'Work Sans']);
-// Grosores que se piden a Google Fonts; las que no están aquí solo tienen el normal o basta con él.
-const WEIGHTS = {
-  'Cinzel': '600;700', 'Cormorant Garamond': '600;700', 'Fraunces': '600;700',
-  'Josefin Sans': '600;700', 'Montserrat': '400;600;700', 'Outfit': '600;700', 'Playfair Display': '600;700',
-};
 
 const stack = font => `'${font}', ${SANS.has(font) ? 'system-ui, sans-serif' : 'Georgia, serif'}`;
-// Para PIN, cifras y errores: las versalitas se leen peor, así que se usa la versión normal.
+// "Cifras ..." solo contiene del 0 al 9 y va delante: en todos los temas las cifras salen
+// de una fuente en la que 0 y 1 no se confunden con O e I (en Marcellus son casi iguales).
+const digits = font => `'Cifras ${SANS.has(font) ? 'Sans' : 'Serif'}'`;
+// Para el PIN, los formularios y los errores: las versalitas se leen peor, así que se usa la versión normal.
 const plainFont = font => (font === 'Marcellus SC' ? 'Marcellus' : font);
-
-function loadFonts(theme) {
-  const families = [...new Set([theme.font_title, plainFont(theme.font_body), theme.font_body])]
-    .map(font => `family=${font.replaceAll(' ', '+')}${WEIGHTS[font] ? `:wght@${WEIGHTS[font]}` : ''}`);
-  const href = `https://fonts.googleapis.com/css2?${families.join('&')}&display=swap`;
-  if ([...document.styleSheets].some(sheet => sheet.href === href)
-    || document.querySelector(`link[href="${href}"]`)) return;
-  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
-}
 
 const channels = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 const alpha = (hex, opacity) => `rgb(${channels(hex).join(' ')} / ${opacity})`;
@@ -59,9 +49,10 @@ function variables(theme) {
     '--line': alpha(secondary, 0.5),
     '--line-soft': alpha(secondary, 0.4),
     '--highlight': alpha(secondary, 0.25),
-    '--title': stack(theme.font_title),
-    '--body': theme.font_body === 'Marcellus SC' ? `'Marcellus SC', ${stack('Marcellus')}` : stack(theme.font_body),
-    '--plain': stack(plainFont(theme.font_body)),
+    '--title': theme.font_title === 'Marcellus' ? `'Cifras Serif', ${stack('Marcellus')}` : stack(theme.font_title),
+    '--body': `${digits(theme.font_body)}, ${theme.font_body === 'Marcellus SC' ? `'Marcellus SC', ${stack('Marcellus')}` : stack(theme.font_body)}`,
+    '--plain': `${digits(theme.font_body)}, ${stack(plainFont(theme.font_body))}`,
+    '--num': stack(SANS.has(theme.font_body) ? 'Manrope' : 'Source Serif 4'),
     '--stamp-icon': `url("${new URL(`../img/icons/${theme.stamp_icon}.svg`, import.meta.url)}")`,
     '--zigzag': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 6l6-4 6 4' fill='none' stroke='%23${primary.slice(1)}' stroke-width='2'/%3E%3C/svg%3E")`,
   };
@@ -72,7 +63,6 @@ function variables(theme) {
 export function applyTheme(node, theme) {
   if (theme) {
     for (const [name, value] of Object.entries(variables(theme))) node.style.setProperty(name, value);
-    loadFonts(theme);
   } else node.removeAttribute('style');
   if (node === document.documentElement) {
     document.querySelector('meta[name="theme-color"]').content = getComputedStyle(node).getPropertyValue('--bg').trim();

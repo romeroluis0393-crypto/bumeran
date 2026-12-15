@@ -32,8 +32,12 @@ export const platformNodes = (root, subtitle) => [
   ...(subtitle ? [el('p', { className: 'tagline' }, subtitle)] : []),
 ];
 
-export const stampNodes = (n, total, fresh = false) => Array.from({ length: total }, (_, i) =>
-  el('div', { className: `stamp${i < n ? ' full' : ''}${fresh && i === n - 1 ? ' fresh' : ''}` }));
+// fresh: cuántos de los últimos sellos acaban de añadirse
+export const stampNodes = (n, total, fresh = 0) => Array.from({ length: total }, (_, i) =>
+  el('div', { className: `stamp${i < n ? ' full' : ''}${i < n && i >= n - fresh ? ' fresh' : ''}` }));
+
+export const poweredNodes = () => [
+  el('i', { className: 'bumeran', ariaHidden: 'true' }), el('span', {}, t('powered_by'))];
 
 // Frases con la recompensa. Si sigue siendo la genérica ("Recompensa"), se usa
 // otra frase para no decir "Recompensa: Recompensa".
@@ -58,6 +62,6 @@ export function previewNodes(business) {
       el('p', { className: 'reward' }, rewardText('reward_next', business)),
       el('span', { className: 'btn' }, t('add_stamp')),
       el('span', { className: 'btn btn-link' }, t('save_button'))),
-    ...(business.show_powered_by ? [el('p', { className: 'powered' }, t('powered_by'))] : []),
+    ...(business.show_powered_by ? [el('p', { className: 'powered' }, ...poweredNodes())] : []),
   ];
 }

@@ -1,10 +1,11 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-import { configured, cardUrl } from './api.js';
-import { $, el, cardCode } from './dom.js';
+import { configured, cardUrl, logoUrl } from './api.js';
+import { $, el } from './dom.js';
 import { t, lang, formatDate, initLang } from './i18n.js';
 import { BRAND, logoOrMonogram, platformNodes, previewNodes } from './view.js';
 import { TITLE_FONTS, BODY_FONTS, STAMP_ICONS, applyTheme, contrast } from './theme.js';
 import { PRIVACY } from './legal.js';
+import { iconPath, drawIcon } from './icon.js';
 
 // A partir de cuántos PIN fallidos en 24 h se muestra el aviso.
 const PIN_ALERT_FROM = 15;
@@ -16,6 +17,7 @@ let currentId = null;
 let data = null;
 let inactive = [];           // clientes a los que se puede escribir; los enviados llevan message_id
 let status = 'loading';
+let iconBusy = false;
 
 async function call(name, args) {
   const { data: result, error } = await db.rpc(name, args);
@@ -48,6 +50,7 @@ async function open() {
     $('business').replaceChildren(...businesses.map(b => el('option', { value: b.id }, b.name)));
     await loadBusiness();
     fillForms();
+    updateAppIcon();
   } catch (error) {
     console.error(error);
     status = 'network';
@@ -96,6 +99,8 @@ function fillSettings() {
   const s = data.settings;
   $('s-required').value = s.stamps_required;
   $('s-cooldown').value = s.stamp_cooldown_min;
+  $('s-max').value = s.max_stamps_per_visit;
+  $('s-pin-days').value = s.pin_reminder_days;
   $('s-reward-es').value = s.reward_es;
   $('s-reward-en').value = s.reward_en;
 }
@@ -141,6 +146,7 @@ $('business').onchange = async event => {
   try {
     await loadBusiness();
     fillForms();
+    updateAppIcon();
   } catch (error) { console.error(error); data = null; status = 'network'; }
   render();
 };
@@ -166,9 +172,15 @@ function render() {
   $('alert-text').textContent = t(data.locked_now ? 'alert_locked' : 'alert_text', { n: failures });
   $('pin-failures').textContent = t('pin_failures', { n: failures });
 
+  $('pin-reminder').hidden = data.pin_age_days <= data.settings.pin_reminder_days;
+  $('pin-reminder-text').textContent = t('pin_reminder', { n: data.pin_age_days });
+
   const days = lastDays();
   $('tiles').replaceChildren(...[
-    [days.at(-1).total, 'tile_today'],
+    [days.at(-1).total, 'tile_visits_today'],
+    [days.at(-1).stamps, 'tile_stamps_today'],
+    [data.visits_30d, 'tile_visits'],
+    [data.stamps_30d, 'tile_stamps'],
     [data.new_30d, 'tile_new'],
     [data.returning_30d, 'tile_back'],
     [data.redemptions_30d, 'tile_redeemed'],
@@ -179,9 +191,12 @@ function render() {
   renderCampaignPreview();
   renderCustomers();
   $('legal-missing').textContent = data.settings.offers.enabled ? '' : t('legal_missing');
+  $('offers-mode').textContent = t(`offers_mode_${data.settings.offers.mode}`);
   $('legal-link').href = `../privacidad/?n=${encodeURIComponent(data.settings.slug)}`;
   $('logo-preview').replaceChildren(logoOrMonogram(data.settings));
   $('logo-remove').hidden = !data.settings.logo_path;
+  $('app-icon').hidden = !data.settings.app_icon_path;
+  if (data.settings.app_icon_path) $('app-icon-img').src = logoUrl(data.settings.app_icon_path);
   renderPreview();
 }
 
@@ -237,17 +252,17 @@ $('theme-form').onsubmit = event => {
     p_business_id: currentId,
     ...theme,
     p_tagline: $('t-tagline').value,
-  }), fillTheme);
+  }), fillTheme).then(updateAppIcon);
 };
 
-// Los 30 días seguidos, también los que no tienen sellos.
+// Los 30 días seguidos, también los que no tienen visitas.
 function lastDays() {
   const byDay = new Map(data.per_day.map(d => [d.day, d]));
   const today = Date.parse(`${data.today}T00:00:00Z`);
   return Array.from({ length: 30 }, (_, i) => {
     const day = new Date(today - (29 - i) * 864e5).toISOString().slice(0, 10);
-    const { new_customers: fresh = 0, return_visits: back = 0 } = byDay.get(day) ?? {};
-    return { day, fresh, back, total: fresh + back };
+    const { new_customers: fresh = 0, return_visits: back = 0, stamps = 0 } = byDay.get(day) ?? {};
+    return { day, fresh, back, stamps, total: fresh + back };
   });
 }
 
@@ -256,8 +271,8 @@ const shortDay = day => formatDate(day, { day: 'numeric', month: 'short', timeZo
 function renderChart(days) {
   const peak = Math.max(...days.map(d => d.total));
   $('chart-data').replaceChildren(
-    row('th', [t('col_day'), t('chart_new'), t('chart_back'), t('chart_total')]),
-    ...days.filter(d => d.total).reverse().map(d => row('td', [shortDay(d.day), d.fresh, d.back, d.total])));
+    row('th', [t('col_day'), t('chart_new'), t('chart_back'), t('chart_total'), t('col_stamps')]),
+    ...days.filter(d => d.total).reverse().map(d => row('td', [shortDay(d.day), d.fresh, d.back, d.total, d.stamps])));
   if (!peak) return $('chart').replaceChildren(t('chart_empty'));
 
   // Tope del eje: el primer valor "redondo" y par que cubre el máximo
@@ -290,7 +305,8 @@ function renderChart(days) {
     const d = days[i];
     columns.forEach((column, j) => column.classList.toggle('on', i === j));
     tip.replaceChildren(el('b', {}, shortDay(d.day)),
-      el('span', {}, `${t('chart_new')}: ${d.fresh}`), el('span', {}, `${t('chart_back')}: ${d.back}`));
+      el('span', {}, `${t('chart_new')}: ${d.fresh}`), el('span', {}, `${t('chart_back')}: ${d.back}`),
+      el('span', {}, `${t('col_stamps')}: ${d.stamps}`));
     tip.hidden = false;
     tip.style.left = i < 15 ? `${(i + 1) / 30 * 100}%` : 'auto';
     tip.style.right = i < 15 ? 'auto' : `${(30 - i) / 30 * 100}%`;
@@ -317,14 +333,15 @@ function renderCustomers() {
   const { customers, customers_total: total, settings } = data;
   const query = $('customers-search').value.trim().toLowerCase();
   const shown = customers.filter(c => !query || c.name.toLowerCase().includes(query)
-    || cardCode(c.card_id).toLowerCase().includes(query) || c.phone?.includes(query.replace(/\s/g, '')));
-  const labels = [null, t('col_phone'), t('col_stamps'), t('col_visit'), t('col_redeemed'), null];
+    || c.code.toLowerCase().includes(query) || c.phone?.includes(query.replace(/\s/g, '')));
+  const labels = [null, t('col_phone'), t('col_stamps'), t('col_visits'), t('col_visit'), t('col_redeemed'), null];
   $('customers').replaceChildren(
-    ...(shown.length ? [row('th', [t('col_name'), t('col_phone'), t('col_stamps'), t('col_visit'), t('col_redeemed'), ''], 2)] : []),
+    ...(shown.length ? [row('th', [t('col_name'), t('col_phone'), t('col_stamps'), t('col_visits'), t('col_visit'), t('col_redeemed'), ''], 2)] : []),
     ...shown.map(c => row('td', [
-      el('span', {}, c.name, el('span', { className: 'code' }, cardCode(c.card_id))),
+      el('span', {}, c.name, el('span', { className: 'code' }, c.code)),
       el('span', { className: 'nowrap' }, c.phone ?? '—'),
-      `${Math.min(c.stamps, settings.stamps_required)}/${settings.stamps_required}`,
+      `${c.stamps}/${settings.stamps_required}`,
+      c.visits,
       c.last_visit ? visitDate(c.last_visit) : '—',
       c.redemptions,
       el('div', { className: 'actions' },
@@ -336,7 +353,8 @@ function renderCustomers() {
   }
   $('customers-search').hidden = !customers.length;
   $('customers-note').textContent = [
-    !customers.length ? t('customers_empty') : !shown.length ? t('customers_none') : t('customers_phone_help'),
+    !customers.length ? t('customers_empty') : !shown.length ? t('customers_none')
+      : t(`customers_phone_${settings.offers.mode}`),
     total > customers.length ? t('customers_limit', { n: customers.length, total }) : '',
   ].join(' ').trim();
 }
@@ -350,7 +368,7 @@ function revokeOffers(customer) {
 }
 
 function deleteCustomer(customer) {
-  if (!confirm(t('delete_confirm', { name: customer.name, code: cardCode(customer.card_id) }))) return;
+  if (!confirm(t('delete_confirm', { name: customer.name, code: customer.code }))) return;
   save('customers-notice', 'delete_done', () =>
     call('admin_delete_customer', { p_business_id: currentId, p_card_id: customer.card_id }));
 }
@@ -469,7 +487,7 @@ async function save(noticeId, successKey, change, refill = () => {}) {
     await loadBusiness().then(refill).catch(error => console.error(error));
   } catch (error) {
     console.error(error);
-    $(noticeId).textContent = t('save_failed');
+    $(noticeId).textContent = t(error.message === 'same_pin' ? 'same_pin' : 'save_failed');
   } finally {
     controls.forEach(control => { control.disabled = false; });
     render();
@@ -489,6 +507,11 @@ $('pin-form').onsubmit = event => {
   });
 };
 
+$('pin-reminder-go').onclick = () => {
+  $('pin-form').scrollIntoView({ block: 'center' });
+  $('new-pin').focus({ preventScroll: true });
+};
+
 $('settings').onsubmit = event => {
   event.preventDefault();
   const required = Number($('s-required').value);
@@ -501,6 +524,8 @@ $('settings').onsubmit = event => {
     p_cooldown_min: Number($('s-cooldown').value),
     p_reward_es: $('s-reward-es').value,
     p_reward_en: $('s-reward-en').value,
+    p_max_stamps_per_visit: Number($('s-max').value),
+    p_pin_reminder_days: Number($('s-pin-days').value),
   }), fillSettings);
 };
 
@@ -521,9 +546,39 @@ $('logo-file').onchange = event => {
     const { error } = await db.storage.from('logos').upload(path, file, { contentType: file.type });
     if (error) throw error;
     await setLogo(path);
-  });
+  }).then(updateAppIcon);
 };
-$('logo-remove').onclick = () => save('logo-notice', 'saved', () => setLogo(null));
+$('logo-remove').onclick = () => save('logo-notice', 'saved', () => setLogo(null)).then(updateAppIcon);
+
+// ---------- Icono de la app ----------
+
+// Si el logo o el tema han cambiado desde el último icono, dibuja y guarda uno nuevo.
+// Va por detrás: si falla, el negocio conserva el que tenía.
+async function updateAppIcon() {
+  if (iconBusy || !data) return;
+  const id = currentId;
+  const { app_icon_path: old, ...settings } = data.settings;
+  const path = await iconPath(id, settings);
+  if (path === old) return;
+  iconBusy = true;
+  try {
+    const { error } = await db.storage.from('logos')
+      .upload(path, await drawIcon(settings), { contentType: 'image/png', upsert: true });
+    if (error) throw error;
+    await call('admin_set_app_icon', { p_business_id: id, p_path: path });
+    if (old) await db.storage.from('logos').remove([old]);
+    if (id === currentId && data) {
+      data.settings.app_icon_path = path;
+      render();
+    }
+  } catch (error) {
+    console.error(error);
+  } finally {
+    iconBusy = false;
+    // Se cambió de negocio o de tema mientras se dibujaba
+    if (data && (id !== currentId || path !== await iconPath(currentId, data.settings))) updateAppIcon();
+  }
+}
 
 // ---------- Arranque ----------
 

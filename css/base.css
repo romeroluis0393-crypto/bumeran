@@ -7,8 +7,10 @@
   --secondary: #A9AFB8;
   --text: #555C66;
   --title: 'Outfit', system-ui, sans-serif;
-  --body: 'Manrope', system-ui, sans-serif;
-  --plain: 'Manrope', system-ui, sans-serif;   /* cifras, PIN y errores */
+  --body: 'Cifras Sans', 'Manrope', system-ui, sans-serif;
+  --plain: 'Cifras Sans', 'Manrope', system-ui, sans-serif;   /* PIN, formularios y errores */
+  --stamp-icon: url(../img/icons/star.svg);
+  --num: 'Manrope', system-ui, sans-serif;   /* contadores y códigos */
 
   /* Derivados de los anteriores */
   --on-primary: #fff;
@@ -32,6 +34,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 1.0625rem/1.5 var(--body);
+  font-variant-numeric: lining-nums;
 }
 
 .page {
@@ -66,7 +69,9 @@ p { margin: 0; overflow-wrap: anywhere; }
 .tagline { color: var(--primary); letter-spacing: .08em; font-size: .9375rem; }
 .logo { display: block; width: 6rem; height: 6rem; object-fit: contain; margin: 0 auto .75rem; }
 
-.platform-icon { display: block; width: 4rem; height: 4rem; margin: 0 auto .75rem; }
+.platform-icon { display: block; width: 5.5rem; height: 5.5rem; margin: -.5rem auto 0; }
+/* Código de la tarjeta: cifras y letras que no se confunden */
+.code { font-family: var(--num); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .08em; }
 
 /* Monograma provisional: círculo o corona de hojas + inicial del negocio */
 .mono { position: relative; width: 5.5rem; aspect-ratio: 1; margin: 0 auto .75rem; color: var(--primary); container-type: inline-size; }
@@ -93,6 +98,7 @@ p { margin: 0; overflow-wrap: anywhere; }
 
 label { color: var(--primary); margin-bottom: -.5rem; }
 input, select, textarea {
+  font-variant-numeric: lining-nums;
   width: 100%; min-height: 3.25rem; padding: .5rem .875rem;
   font: 1.125rem var(--plain); color: var(--primary);
   background: var(--bg); border: 1px solid var(--secondary); border-radius: .5rem;

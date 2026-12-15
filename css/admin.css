@@ -10,14 +10,17 @@ main > *, .two > * { min-width: 0; }
 .alert strong { display: block; font: 600 1.125rem/1.35 var(--title); font-synthesis: none; margin-bottom: .25rem; }
 .alert strong::before { content: '⚠\FE0E  '; }
 
+.reminder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; padding: .75rem 1.25rem; border: 2px solid var(--primary); border-radius: .875rem; color: var(--primary); font-family: var(--plain); }
+.reminder .btn-text { font-family: var(--plain); }
 .pin-panel { border: 2px solid var(--primary); }
 .pin-panel > div { display: flex; flex-direction: column; gap: .75rem; }
 .pin-panel h2 { font-size: 1.375rem; }
-#new-pin { font-size: 1.75rem; letter-spacing: .5em; text-align: center; padding-left: 1.4em; }
+#new-pin { font: 1.75rem var(--num); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .5em; text-align: center; padding-left: 1.4em; }
 
 .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
 .tile { padding: 1rem; background: var(--surface); border: 1px solid var(--secondary); border-radius: .875rem; }
-.tile b { display: block; font: 2.125rem/1.1 var(--plain); color: var(--primary); font-variant-numeric: lining-nums; }
+.tile:last-child:nth-child(odd) { grid-column: span 2; }
+.tile b { display: block; font: 2.125rem/1.1 var(--num); color: var(--primary); font-variant-numeric: lining-nums tabular-nums; }
 .tile span { font: .9375rem/1.35 var(--plain); }
 
 /* Gráfico */
@@ -51,6 +54,8 @@ summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: cent
 
 .two { display: grid; gap: 1.25rem; align-items: start; }
 .logo-preview .logo { width: 8rem; height: 8rem; }
+.app-icon { display: flex; align-items: center; gap: .875rem; }
+.app-icon img { flex: none; width: 4rem; height: 4rem; border-radius: 1rem; }
 
 /* Clientes que no vienen */
 .people { margin: 0; padding: 0; list-style: none; max-height: 28rem; overflow-y: auto; }
@@ -61,7 +66,7 @@ summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: cent
 .pair { display: grid; gap: .875rem; }
 .pair > div { display: flex; flex-direction: column; gap: .875rem; min-width: 0; }
 .bubble { padding: .875rem 1rem; background: var(--bg); border-radius: .25rem .875rem .875rem; font-family: var(--plain); white-space: pre-line; overflow-wrap: anywhere; }
-.code { display: block; font-size: .8125rem; color: var(--text); }
+td .code { display: block; font-size: .9375rem; color: var(--text); }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 .75rem; }
 .actions .btn-text { font: .9375rem var(--plain); }
 .nowrap { white-space: nowrap; }

@@ -1,9 +1,11 @@
 import { rpc, configured, cardUrl } from './api.js';
-import { $, el, store, cardCode } from './dom.js';
+import { $, el, store } from './dom.js';
 import { BRAND, brandNodes, platformNodes, stampNodes, monogram, rewardText } from './view.js';
 import { applyTheme } from './theme.js';
 import { fillPrefixes, prefixOf, prettyPhone } from './phone.js';
 import { t, lang, formatDate, initLang } from './i18n.js';
+import { setupInstall, canSuggest } from './install.js';
+import { renderLanding } from './landing.js';
 
 const CARD_LINK = /^#c=([0-9a-f-]{36})\.([0-9a-f]{64})$/;
 const UNSUBSCRIBE_LINK = /^#baja=([0-9a-f-]{36})$/;
@@ -19,7 +21,7 @@ let status = 'loading';    // clave del mensaje a pantalla completa, o null
 let notice = null;         // función que devuelve el aviso de la tarjeta o del registro
 let recovering = false;    // el formulario está en modo "Ya tengo tarjeta"
 let unsubscribe = null;    // { token, done, failed } si se abrió un enlace de baja
-let freshStamp = false;
+let freshStamps = 0;        // sellos recién añadidos, para animarlos
 let wakeTimer;
 
 function readSaved() {
@@ -45,6 +47,7 @@ function setBusiness(data) {
   business = data;
   applyTheme(document.documentElement, business.theme);
   store.set(THEME_KEY, JSON.stringify(business.theme));
+  setupInstall(business, () => (me ? cardHash() : ''));
 }
 
 // Al volver, pinta con el último tema conocido para que no parpadee el genérico.
@@ -68,7 +71,6 @@ async function load() {
   render();
   try {
     if (!configured) { status = 'not_configured'; return; }
-    if (!slug) { status = 'no_business'; return; }
     await openLink();
     if (!card && me) await refresh();
     if (!card && status === 'loading') {
@@ -105,7 +107,11 @@ async function openLink() {
     const linked = { id: match[1], token: match[2] };
     const data = await rpc('get_card', { ...credentials(linked), p_lang: lang });
     if (data.error === 'unknown_business') status = 'unknown_business';
-    else if (!data.ok) notice = () => t('bad_link');
+    else if (!data.ok) {
+      // La app guardada en un iPhone siempre arranca con su enlace original, que caduca si
+      // la tarjeta se recupera: si aquí ya hay una credencial más nueva, se usa esa.
+      if (me?.id !== linked.id) notice = () => t('bad_link');
+    }
     else if (!me || me.id === linked.id || confirm(t('replace_card', { name: data.name }))) {
       remember(linked.id, linked.token);
       setCard(data);
@@ -120,6 +126,7 @@ function render() {
   document.title = `${business ? business.name : BRAND} · ${t('page_title')}`;
   $('status').textContent = status ? t(status) : '';
   $('retry').hidden = status !== 'network';
+  $('home-link').hidden = status !== 'unknown_business';
 
   // Mientras carga no se enseña ninguna marca, para no cambiarla medio segundo después.
   $('brand').replaceChildren(...(business ? brandNodes(business) : status === 'loading' ? [] : platformNodes('')));
@@ -129,6 +136,7 @@ function render() {
   const view = status ? null : unsubscribe ? 'unsubscribe' : card ? 'card' : 'register';
   for (const id of ['unsubscribe', 'card', 'register']) $(id).hidden = id !== view;
   $('extras').hidden = view !== 'card';
+  $('install').hidden = view !== 'card' || !canSuggest();
   if (view === 'unsubscribe') renderUnsubscribe();
   if (view === 'register') renderRegister();
   if (view === 'card') renderCard();
@@ -139,7 +147,11 @@ function renderRegister() {
   $('register-intro').textContent = t(recovering ? 'recover_intro' : 'register_intro');
   $('name').hidden = $('name-label').hidden = recovering;
   $('offers-field').hidden = recovering || !business.offers.enabled;
-  $('offers-text').textContent = business.offers[`text_${lang}`];
+  // "consent": la casilla acepta. "existing_customer": se avisa y la casilla sirve para negarse.
+  const optOut = business.offers.mode === 'existing_customer';
+  $('offers-notice').hidden = !optOut;
+  $('offers-notice').textContent = business.offers[`notice_${lang}`];
+  $('offers-text').textContent = business.offers[`${optOut ? 'refuse' : 'text'}_${lang}`];
   $('register-mode').textContent = t(recovering ? 'register_switch' : 'recover_switch');
   $('register-error').textContent = notice ? notice() : '';
 }
@@ -153,18 +165,23 @@ function renderCard() {
   $('count').textContent = `${n}/${total}`;
 
   $('stamps').setAttribute('aria-label', t('stamps_label', { n, total }));
-  $('stamps').replaceChildren(...stampNodes(n, total, freshStamp));
-  freshStamp = false;
+  $('stamps').replaceChildren(...stampNodes(n, total, Math.max(0, freshStamps - (card.stamps - n))));
+  freshStamps = 0;
+  $('surplus').textContent = card.stamps > total ? t('surplus', { n: card.stamps - total }) : '';
+  $('code').textContent = card.code;
 
   $('reward').classList.toggle('ready', card.reward_ready);
   $('reward').textContent = rewardText(card.reward_ready ? 'reward_ready' : 'reward_next', business);
   $('notice').textContent = notice ? notice() : '';
 
-  // Espera entre sellos, calculada con la hora del servidor
+  // Con la recompensa lista se canjea, pero también se puede seguir sumando.
+  // Espera entre visitas, calculada con la hora del servidor
   const next = card.next_stamp_at ? Date.parse(card.next_stamp_at) - clockOffset : 0;
-  const waitMs = card.reward_ready ? 0 : next - Date.now();
+  const waitMs = card.max_count ? next - Date.now() : 0;
   $('action').textContent = t(card.reward_ready ? 'redeem' : 'add_stamp');
-  $('action').disabled = waitMs > 0;
+  $('action').disabled = !card.reward_ready && waitMs > 0;
+  $('action-more').hidden = !card.reward_ready || !card.max_count;
+  $('action-more').disabled = waitMs > 0;
   $('wait').textContent = waitMs > 0
     ? t('next_stamp', { when: formatDate(next, { weekday: 'long', hour: '2-digit', minute: '2-digit' }) })
     : '';
@@ -209,7 +226,13 @@ $('register').onsubmit = async event => {
       notice = () => t('invalid_phone');
       $('phone').focus();
     } else if (recovering) openPin('recover', { p_phone: phone });
-    else openPin('join', { p_phone: phone, p_name: name, p_offers: business.offers.enabled && $('offers').checked, p_lang: lang });
+    else {
+      const { enabled, mode } = business.offers;
+      openPin('join', {
+        p_phone: phone, p_name: name, p_lang: lang, p_offers_mode: mode,
+        p_offers: enabled && $('offers').checked === (mode === 'consent'),
+      });
+    }
   } catch (error) {
     console.error(error);
     notice = () => t('network');
@@ -221,15 +244,17 @@ $('register').onsubmit = async event => {
 
 // ---------- PIN ----------
 
+const stampsAdded = n => t(n === 1 ? 'stamp_added' : 'stamps_added', { n });
 // Cada acción: función RPC, título del teclado y aviso al terminar bien.
 const ACTIONS = {
-  join: { rpc: 'join_business', title: 'register_submit', done: data => t(data.recovered ? 'card_recovered' : 'stamp_added') },
+  join: { rpc: 'join_business', title: 'register_submit', done: data => (data.recovered ? t('card_recovered') : stampsAdded(data.count)) },
   recover: { rpc: 'recover_card', title: 'recover_title', done: () => t('card_recovered') },
-  stamp: { rpc: 'add_stamp', title: 'add_stamp', done: () => t('stamp_added') },
+  stamp: { rpc: 'add_stamp', title: 'add_stamp', done: data => stampsAdded(data.count) },
   redeem: { rpc: 'redeem_reward', title: 'redeem', done: () => rewardText('redeemed', business) },
 };
-const pin = { action: 'stamp', args: {}, digits: '', busy: false, ended: false, error: null };
+const pin = { action: 'stamp', args: {}, count: 1, max: 1, digits: '', busy: false, ended: false, error: null };
 const withoutCard = () => pin.action === 'join' || pin.action === 'recover';
+const givesStamps = () => pin.action === 'join' || pin.action === 'stamp';
 
 $('pin-keys').append(...['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'del'].map(key => {
   const button = el('button', { type: 'button', textContent: key === 'del' ? '⌫' : key });
@@ -240,7 +265,8 @@ $('pin-keys').append(...['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'del'
 }));
 
 function openPin(action, args = {}) {
-  Object.assign(pin, { action, args, digits: '', busy: false, ended: false, error: null });
+  const max = action === 'join' ? business.max_count_new : action === 'stamp' ? card.max_count : 1;
+  Object.assign(pin, { action, args, count: 1, max, digits: '', busy: false, ended: false, error: null });
   notice = null;
   render();
   renderPin();
@@ -251,6 +277,11 @@ function renderPin() {
   $('pin-title').textContent = t(ACTIONS[pin.action].title);
   $('pin-phone-box').hidden = pin.ended || !pin.args.p_phone;
   $('pin-phone').textContent = pin.args.p_phone ? prettyPhone(pin.args.p_phone) : '';
+  $('pin-count-box').hidden = pin.ended || pin.max < 2;
+  $('pin-count').textContent = pin.count;
+  $('pin-count-label').textContent = t(pin.count === 1 ? 'pin_count_one' : 'pin_count_many');
+  $('pin-less').disabled = pin.busy || pin.count <= 1;
+  $('pin-more').disabled = pin.busy || pin.count >= pin.max;
   $('pin-dots').hidden = $('pin-keys').hidden = pin.ended;
   $('pin-dots').setAttribute('aria-label', t('pin_entered', { n: pin.digits.length }));
   [...$('pin-dots').children].forEach((dot, i) => dot.classList.toggle('on', i < pin.digits.length));
@@ -261,6 +292,15 @@ function renderPin() {
 }
 
 $('action').onclick = () => openPin(card.reward_ready ? 'redeem' : 'stamp');
+$('action-more').onclick = () => openPin('stamp');
+
+// El PIN se envía solo con la cuarta cifra: los sellos se eligen antes.
+function changeCount(step) {
+  pin.count = Math.min(pin.max, Math.max(1, pin.count + step));
+  renderPin();
+}
+$('pin-less').onclick = () => changeCount(-1);
+$('pin-more').onclick = () => changeCount(1);
 
 function pressKey(key) {
   if (pin.busy || pin.ended) return;
@@ -279,12 +319,14 @@ $('pin-close').onclick = () => { if (!pin.busy) $('pin').close(); };
 
 async function submitPin() {
   const { rpc: name, done } = ACTIONS[pin.action];
+  const count = pin.count;
   pin.busy = true;
   renderPin();
   let data;
   try {
     data = await rpc(name, {
-      ...(withoutCard() ? { p_business_slug: slug } : credentials(me)), ...pin.args, p_pin: pin.digits,
+      ...(withoutCard() ? { p_business_slug: slug } : credentials(me)), ...pin.args,
+      ...(givesStamps() ? { p_count: count } : {}), p_pin: pin.digits,
     });
   } catch (error) {
     console.error(error);
@@ -300,8 +342,8 @@ async function submitPin() {
       fillPrefixes($('prefix'));
       recovering = false;
     }
-    notice = () => done(data);
-    freshStamp = pin.action === 'stamp' || (pin.action === 'join' && !data.recovered);
+    notice = () => done({ ...data, count });
+    freshStamps = givesStamps() && !data.recovered ? count : 0;
     setCard(data);
     $('pin').close();
     render();
@@ -315,8 +357,14 @@ async function submitPin() {
   pin.error = data.error;
   pin.ended = data.error !== 'wrong_pin';
   renderPin();
-  // La tarjeta pudo cambiar (p. ej. el sello entró pero se cortó la conexión).
-  if (pin.ended && me) refresh().then(render, () => {});
+  // La tarjeta pudo cambiar (p. ej. el sello entró pero se cortó la conexión), o el
+  // negocio sus ajustes mientras el cliente se registraba.
+  if (pin.ended) (me ? refresh() : reloadBusiness()).then(render, () => {});
+}
+
+async function reloadBusiness() {
+  const found = await rpc('get_business', { p_business_slug: slug });
+  if (found) setBusiness(found);
 }
 
 // ---------- Ofertas ----------
@@ -361,12 +409,12 @@ $('unsub-close').onclick = async () => {
 
 // ---------- Guardar mi tarjeta ----------
 
-const recoveryLink = () => `${cardUrl(slug)}#c=${me.id}.${me.token}`;
+const cardHash = () => `#c=${me.id}.${me.token}`;
+const recoveryLink = () => cardUrl(slug) + cardHash();
 
 $('save').onclick = () => {
   $('save-link').value = recoveryLink();
   $('save-notice').textContent = '';
-  $('save-code').textContent = t('save_code', { code: cardCode(me.id) });
   $('save-share').hidden = !navigator.share;
   $('save-copy').classList.toggle('btn-secondary', Boolean(navigator.share));
   $('save-dialog').showModal();
@@ -386,15 +434,26 @@ $('save-copy').onclick = async () => {
 
 // ---------- Arranque ----------
 
-applySavedTheme();
-initLang($('lang'), '', () => {
+function startCard() {
+  applySavedTheme();
+  initLang($('lang'), '', () => {
+    fillPrefixes($('prefix'));
+    render();
+    renderPin();
+    if (card) refresh().then(render, () => {}); // guarda el idioma en la tarjeta
+  });
   fillPrefixes($('prefix'));
-  render();
-  renderPin();
-  if (card) refresh().then(render, () => {}); // guarda el idioma en la tarjeta
-});
-fillPrefixes($('prefix'));
-$('retry').onclick = load;
+  $('retry').onclick = load;
+  load();
+}
+
+function startLanding() {
+  $('page').hidden = true;
+  $('landing').hidden = false;
+  initLang($('landing-lang'), '', renderLanding);
+  renderLanding();
+}
+
 // Al volver a la pestaña la tarjeta puede estar anticuada.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && card && !status && !$('pin').open) {
@@ -402,4 +461,5 @@ document.addEventListener('visibilitychange', () => {
     refresh().then(render, () => {});
   }
 });
-load();
+if (slug) startCard();
+else startLanding();

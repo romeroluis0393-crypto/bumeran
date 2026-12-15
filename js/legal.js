@@ -7,14 +7,16 @@ export const PRIVACY = {
 {responsable}, con CIF/NIF {cif}, titular de {negocio}. Contacto: {email}.
 
 ## Qué datos guardamos
-Tu nombre, tu teléfono móvil, el idioma, y las fechas de tus sellos y recompensas en {negocio}. Si aceptas recibir ofertas, también cuándo lo aceptaste, qué texto aceptaste, cuándo te das de baja y cuándo te escribimos.
+Tu nombre, tu teléfono móvil, el idioma, un código de tarjeta y las fechas de tus sellos y recompensas en {negocio}. Si recibes ofertas, también desde cuándo, qué texto te mostramos, cuándo te das de baja y cuándo te escribimos.
 
 ## Para qué los usamos
 Para gestionar tu tarjeta de fidelidad y que puedas recuperarla si cambias de móvil. La base legal es la prestación del servicio que nos pides al crear la tarjeta.
-Solo si lo aceptas aparte, para enviarte ofertas de {negocio} por WhatsApp. La base legal es tu consentimiento.
+También para enviarte ofertas de {negocio} por WhatsApp, solo en uno de estos dos casos:
+Si las has aceptado, en el registro o con el interruptor de tu tarjeta. La base legal es tu consentimiento.
+Si ya eres cliente, te avisamos de las ofertas al registrarte y no te negaste. En ese caso solo son de productos o servicios de {negocio} similares a los que ya has contratado. La base legal es nuestro interés legítimo en informar a nuestros clientes, como permite el artículo 21.2 de la Ley 34/2002 (LSSI).
 
 ## Darte de baja de las ofertas
-Puedes hacerlo cuando quieras con el interruptor de tu tarjeta, con el enlace incluido en cada mensaje o escribiendo a {email}. Tu tarjeta seguirá funcionando igual.
+En los dos casos puedes negarte cuando quieras, gratis, con el interruptor de tu tarjeta, con el enlace incluido en cada mensaje o escribiendo a {email}. Tu tarjeta seguirá funcionando igual.
 
 ## Cuánto tiempo los guardamos
 Mientras tengas la tarjeta, o hasta que nos pidas eliminarla.
@@ -29,14 +31,16 @@ Puedes pedir el acceso, la rectificación, la supresión, la limitación, la opo
 {responsable}, tax ID {cif}, owner of {negocio}. Contact: {email}.
 
 ## What we store
-Your name, mobile number, language, and the dates of your stamps and rewards at {negocio}. If you agree to receive offers, also when you agreed, the text you agreed to, when you opt out and when we messaged you.
+Your name, mobile number, language, a card code, and the dates of your stamps and rewards at {negocio}. If you receive offers, also since when, the text we showed you, when you opt out and when we messaged you.
 
 ## What we use it for
 To run your loyalty card and let you recover it if you change phone. The legal basis is providing the service you ask for when you create the card.
-Only if you agree separately, to send you offers from {negocio} on WhatsApp. The legal basis is your consent.
+Also to send you offers from {negocio} on WhatsApp, only in one of these two cases:
+If you agreed to them, when signing up or with the switch on your card. The legal basis is your consent.
+If you are already a customer, we told you about the offers when you signed up and you did not refuse. In that case they are only for products or services from {negocio} similar to those you have already bought. The legal basis is our legitimate interest in keeping our customers informed, as allowed by article 21.2 of Spanish Law 34/2002 (LSSI).
 
 ## Opting out of offers
-You can opt out at any time with the switch on your card, the link in every message, or by writing to {email}. Your card will keep working as usual.
+In both cases you can opt out at any time, free of charge, with the switch on your card, the link in every message, or by writing to {email}. Your card will keep working as usual.
 
 ## How long we keep it
 For as long as you have the card, or until you ask us to delete it.

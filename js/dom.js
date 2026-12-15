@@ -8,9 +8,6 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
-// Código corto para distinguir a dos clientes con el mismo nombre. No da acceso a nada.
-export const cardCode = id => id.slice(0, 6).toUpperCase();
-
 // localStorage puede estar bloqueado (navegación privada, ajustes del navegador).
 export const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },

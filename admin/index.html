@@ -9,10 +9,10 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#F1F2F3">
   <meta name="color-scheme" content="light">
-  <link rel="icon" href="../img/bumeran.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Manrope&display=swap">
+  <link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/app/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/fonts.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/card.css">
   <link rel="stylesheet" href="../css/admin.css">
@@ -44,6 +44,11 @@
       <div class="alert" id="alert" role="alert" hidden>
         <strong id="alert-title"></strong>
         <p id="alert-text"></p>
+      </div>
+
+      <div class="reminder" id="pin-reminder" hidden>
+        <span id="pin-reminder-text"></span>
+        <button class="btn-text" id="pin-reminder-go" type="button" data-i18n="pin_reminder_go"></button>
       </div>
 
       <form class="panel pin-panel" id="pin-form" autocomplete="off">
@@ -162,6 +167,10 @@
           <label for="s-cooldown" data-i18n="set_cooldown"></label>
           <input id="s-cooldown" type="number" inputmode="numeric" min="0" max="10080" step="1" required aria-describedby="s-cooldown-hint">
           <p class="small" id="s-cooldown-hint" data-i18n="set_cooldown_hint"></p>
+          <label for="s-max" data-i18n="set_max"></label>
+          <input id="s-max" type="number" inputmode="numeric" min="1" max="10" step="1" required>
+          <label for="s-pin-days" data-i18n="set_pin_days"></label>
+          <input id="s-pin-days" type="number" inputmode="numeric" min="1" max="365" step="1" required>
           <label for="s-reward-es" data-i18n="set_reward_es"></label>
           <input id="s-reward-es" type="text" maxlength="60" required>
           <label for="s-reward-en" data-i18n="set_reward_en"></label>
@@ -177,6 +186,7 @@
           <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp">
           <p class="notice" id="logo-notice" role="status"></p>
           <button class="btn btn-secondary" id="logo-remove" type="button" data-i18n="logo_remove" hidden></button>
+          <div class="app-icon" id="app-icon" hidden><img id="app-icon-img" alt=""><p class="small" data-i18n="app_icon_help"></p></div>
         </section>
       </div>
 
@@ -184,6 +194,7 @@
         <h2 data-i18n="legal"></h2>
         <p class="warning" data-i18n="legal_warning"></p>
         <p class="notice" id="legal-missing"></p>
+        <p class="small" id="offers-mode"></p>
         <label for="l-name" data-i18n="legal_name"></label>
         <input id="l-name" type="text" maxlength="120" autocomplete="organization">
         <div class="pair">
@@ -220,8 +231,7 @@
     </main>
   </div>
 
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"
-    integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script defer src="../js/vendor/supabase-2.120.1.js"></script>
   <script type="module" src="../js/admin.js"></script>
 </body>
 </html>
