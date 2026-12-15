@@ -1,6 +1,6 @@
 import { rpc, configured, cardUrl } from './api.js';
 import { $, el, store } from './dom.js';
-import { BRAND, brandNodes, platformNodes, stampNodes, monogram, rewardText } from './view.js';
+import { BRAND, brandNodes, platformNodes, stampNodes, poweredNodes, monogram, rewardText } from './view.js';
 import { applyTheme } from './theme.js';
 import { fillPrefixes, prefixOf, prettyPhone } from './phone.js';
 import { t, lang, formatDate, initLang } from './i18n.js';
@@ -131,6 +131,7 @@ function render() {
   // Mientras carga no se enseña ninguna marca, para no cambiarla medio segundo después.
   $('brand').replaceChildren(...(business ? brandNodes(business) : status === 'loading' ? [] : platformNodes('')));
   $('powered').hidden = Boolean(status || !business.show_powered_by);
+  $('powered').replaceChildren(...poweredNodes());
   for (const link of document.querySelectorAll('[data-privacy]')) link.href = `privacidad/?n=${encodeURIComponent(slug)}`;
 
   const view = status ? null : unsubscribe ? 'unsubscribe' : card ? 'card' : 'register';
@@ -167,6 +168,7 @@ function renderCard() {
   $('stamps').setAttribute('aria-label', t('stamps_label', { n, total }));
   $('stamps').replaceChildren(...stampNodes(n, total, Math.max(0, freshStamps - (card.stamps - n))));
   freshStamps = 0;
+  playStamps();
   $('surplus').textContent = card.stamps > total ? t('surplus', { n: card.stamps - total }) : '';
   $('code').textContent = card.code;
 
@@ -193,6 +195,27 @@ function renderCard() {
   $('switch').checked = card.offers;
   $('switch-text').textContent = business.offers[`text_${lang}`];
 }
+
+// Los sellos nuevos caen uno tras otro con un pequeño rebote (css/card.css). En total, menos
+// de 1 segundo aunque sean 10; al tocar la pantalla se ven ya todos puestos.
+const STAMP_MS = 420;
+let stampsTimer;
+
+function playStamps() {
+  clearTimeout(stampsTimer);
+  const fresh = [...document.querySelectorAll('#stamps .fresh')];
+  if (!fresh.length) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { settleStamps(); return; }
+  const gap = Math.min(110, 480 / fresh.length);
+  fresh.forEach((stamp, i) => stamp.style.setProperty('--delay', `${Math.round(i * gap)}ms`));
+  stampsTimer = setTimeout(settleStamps, (fresh.length - 1) * gap + STAMP_MS);
+}
+
+function settleStamps() {
+  clearTimeout(stampsTimer);
+  for (const stamp of document.querySelectorAll('#stamps .fresh')) stamp.classList.remove('fresh');
+}
+document.addEventListener('pointerdown', settleStamps, true);
 
 function renderUnsubscribe() {
   const { done, failed } = unsubscribe;

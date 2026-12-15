@@ -3,11 +3,34 @@
 import * as config from './config.js'; // así, si falta algún dato en config.js, la web no se rompe
 import { $, el } from './dom.js';
 import { t } from './i18n.js';
-import { previewNodes } from './view.js';
+import { previewNodes, stampNodes } from './view.js';
+import { wordmark } from './logo.js';
+import { createHero } from './hero.js';
 
 const value = key => String(config[key] ?? '').trim();
 
+let hero;
+
+// La animación se reproduce una sola vez al cargar, no al cambiar de idioma.
+function startHero() {
+  if (hero) return;
+  hero = createHero($('stage'));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { hero.finish(); return; }
+  const play = () => {
+    $('replay').classList.add('waiting');
+    hero.play(() => $('replay').classList.remove('waiting'));
+  };
+  $('replay').hidden = false;
+  $('replay').onclick = play;
+  play();
+}
+
 export function renderLanding() {
+  $('home-logo').replaceChildren(wordmark());
+  startHero();
+  $('home-stamps').replaceChildren(...stampNodes(4, 5));
+  $('home-figures').replaceChildren(...[['home_fig_visits', 248], ['home_fig_back', 61], ['home_fig_rewards', 19]]
+    .map(([label, n]) => el('div', {}, el('dt', {}, t(label)), el('dd', {}, String(n)))));
   $('home-sample').replaceChildren(...previewNodes({
     name: t('home_sample'), stamps_required: 10, reward_es: 'Café gratis', reward_en: 'Free coffee',
     theme: { monogram_style: 'circle', card_trim: 'none' },

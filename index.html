@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Bumerán · Tarjetas de sellos con NFC para negocios locales</title>
-  <meta name="description" content="La tarjeta de sellos de siempre, en el móvil de tus clientes y sin descargar ninguna app. Para cafeterías, peluquerías, centros de estética y comercios de barrio.">
+  <title>Bumerán · Programa de fidelidad para negocios locales</title>
+  <meta name="description" content="Haz que tus clientes vuelvan: premia cada visita con sellos digitales por NFC, avisa por WhatsApp a quien no vuelve y conoce a tus clientes. Para cafeterías, peluquerías, centros de estética y comercios de barrio.">
   <meta property="og:title" content="Bumerán">
-  <meta property="og:description" content="Tarjetas de sellos con NFC para negocios locales.">
+  <meta property="og:description" content="Tus clientes se van. Con Bumerán, vuelven. Programa de fidelidad para negocios locales.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="application-name" content="Bumerán">
@@ -90,32 +90,56 @@
         <button class="btn btn-link" id="unsub-close" type="button" data-i18n="unsub_to_card"></button>
       </section>
     </main>
-    <footer class="powered" id="powered" hidden><i class="bumeran" aria-hidden="true"></i><span data-i18n="powered_by"></span></footer>
+    <footer class="powered" id="powered" hidden></footer>
   </div>
 
   <!-- Portada: la web sin ?n= -->
   <div class="landing" id="landing" hidden>
     <header class="site">
-      <span class="wordmark"><i class="bumeran" aria-hidden="true"></i>Bumerán</span>
+      <span class="wordmark" id="home-logo"></span>
       <div class="lang" id="landing-lang"></div>
     </header>
     <main>
       <section class="hero">
-        <div>
+        <div class="show">
+          <svg class="stage" id="stage" viewBox="-200 -150 400 236" role="img" data-i18n-label="home_animation"></svg>
+          <button class="btn-text replay" id="replay" type="button" data-i18n="home_replay" hidden></button>
+        </div>
+        <div class="pitch">
           <h1 data-i18n="home_title"></h1>
           <p class="lead" data-i18n="home_lead"></p>
           <a class="btn" id="home-cta" href="#contacto" data-i18n="home_cta"></a>
           <p class="small" data-i18n="home_customer"></p>
         </div>
-        <div class="sample" id="home-sample" inert></div>
       </section>
       <section>
-        <h2 data-i18n="home_how"></h2>
-        <ol class="steps">
-          <li><h3 data-i18n="home_step1"></h3><p data-i18n="home_step1_text"></p></li>
-          <li><h3 data-i18n="home_step2"></h3><p data-i18n="home_step2_text"></p></li>
-          <li><h3 data-i18n="home_step3"></h3><p data-i18n="home_step3_text"></p></li>
-        </ol>
+        <h2 data-i18n="home_pillars"></h2>
+        <div class="pillars">
+          <article>
+            <div class="scene" aria-hidden="true"><div class="stamps" id="home-stamps"></div></div>
+            <h3 data-i18n="home_pillar1"></h3><p data-i18n="home_pillar1_text"></p>
+          </article>
+          <article>
+            <div class="scene" aria-hidden="true"><p class="bubble" data-i18n="home_bubble"></p></div>
+            <h3 data-i18n="home_pillar2"></h3><p data-i18n="home_pillar2_text"></p>
+          </article>
+          <article>
+            <div class="scene" aria-hidden="true"><dl class="figures" id="home-figures"></dl></div>
+            <h3 data-i18n="home_pillar3"></h3><p data-i18n="home_pillar3_text"></p>
+          </article>
+        </div>
+        <p class="small example" data-i18n="home_example"></p>
+      </section>
+      <section class="how">
+        <div>
+          <h2 data-i18n="home_how"></h2>
+          <ol class="steps">
+            <li><h3 data-i18n="home_step1"></h3><p data-i18n="home_step1_text"></p></li>
+            <li><h3 data-i18n="home_step2"></h3><p data-i18n="home_step2_text"></p></li>
+            <li><h3 data-i18n="home_step3"></h3><p data-i18n="home_step3_text"></p></li>
+          </ol>
+        </div>
+        <div class="sample" id="home-sample" inert></div>
       </section>
       <section class="contact" id="contacto">
         <h2 data-i18n="home_contact"></h2>

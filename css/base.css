@@ -6,6 +6,7 @@
   --primary: #20242B;
   --secondary: #A9AFB8;
   --text: #555C66;
+  --accent: #D9482B;   /* el bumerán de la tilde: solo en la marca, nunca en la tarjeta de un negocio */
   --title: 'Outfit', system-ui, sans-serif;
   --body: 'Cifras Sans', 'Manrope', system-ui, sans-serif;
   --plain: 'Cifras Sans', 'Manrope', system-ui, sans-serif;   /* PIN, formularios y errores */

@@ -2,6 +2,7 @@
 import { logoUrl } from './api.js';
 import { el } from './dom.js';
 import { t, lang } from './i18n.js';
+import { wordmark } from './logo.js';
 
 export const BRAND = 'Bumerán';
 
@@ -36,8 +37,8 @@ export const platformNodes = (root, subtitle) => [
 export const stampNodes = (n, total, fresh = 0) => Array.from({ length: total }, (_, i) =>
   el('div', { className: `stamp${i < n ? ' full' : ''}${i < n && i >= n - fresh ? ' fresh' : ''}` }));
 
-export const poweredNodes = () => [
-  el('i', { className: 'bumeran', ariaHidden: 'true' }), el('span', {}, t('powered_by'))];
+// Pie "con bumerán", todo en el color del negocio
+export const poweredNodes = () => [el('span', {}, t('powered_by')), wordmark()];
 
 // Frases con la recompensa. Si sigue siendo la genérica ("Recompensa"), se usa
 // otra frase para no decir "Recompensa: Recompensa".

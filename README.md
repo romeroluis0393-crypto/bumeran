@@ -1,6 +1,7 @@
 # Bumerán
 
-Plataforma de tarjetas de sellos con NFC para negocios de proximidad. Web estática (GitHub Pages) + Supabase.
+Programa de fidelidad para negocios locales: premia cada visita con sellos digitales por NFC, recupera por WhatsApp a
+quien no vuelve y enseña al dueño quiénes son sus clientes. Web estática (GitHub Pages) + Supabase.
 
 Cada negocio tiene su propio programa independiente: sus sellos, su recompensa, su PIN, su logo y su tema visual.
 Ningún negocio puede ver clientes, sellos, canjes ni teléfonos de otro.
@@ -25,10 +26,15 @@ La dirección base se define en un solo sitio del código: `BASE_URL`, en `js/co
 
 Supabase puede avisar de que una consulta es "destructiva". En estos archivos es normal: confirma.
 
+**Si la base de datos ya está en uso, no ejecutes `01_schema.sql`**: ejecuta solo `sql/05_actualizacion.sql`, y hazlo
+antes de subir la web nueva. Conserva todos los datos. En una instalación nueva el 05 no hace falta.
+
 ## 2. Configurar la web
 
 En `js/config.js` pon la URL del proyecto y la clave pública (`anon` o `publishable`), que están en **Project Settings**.
 Nunca la `service_role` ni una `secret key`.
+
+Ahí mismo van el contacto y el aviso legal de la portada (`https://bumeran.eu/`, sin `?n=`). Lo que dejes vacío no aparece.
 
 Para probar en el ordenador (no funciona abriendo el archivo con doble clic):
 
@@ -94,7 +100,24 @@ El pie "con Bumerán" solo se cambia desde Supabase:
 
     update public.businesses set show_powered_by = false where slug = 'mi-negocio';
 
+Modo de ofertas, también solo desde Supabase (`consent` o `existing_customer`, art. 21.2 LSSI; consulta antes a un asesor):
+
+    update public.businesses set offers_mode = 'existing_customer' where slug = 'mi-negocio';
+
+Entra una vez en el panel del negocio para que se cree el icono de su app.
+
 ## Cómo funciona
+
+**Sellos y visitas.** El personal elige cuántos sellos dar en cada visita, hasta el máximo del negocio. La espera cuenta
+por visita. El canje gasta los sellos más antiguos; los que sobran siguen activos, hasta el doble de los necesarios.
+
+**Marca y animaciones.** El logo de palabra y la forma del bumerán están en `js/logo.js`, y la animación de la portada
+(adaptada de la de Carla), en `js/hero.js`. Al sellar, los sellos nuevos rebotan con el color y el icono del negocio
+(`playStamps` en `js/card.js`). El rojo (`--accent`) es solo de la marca: en el pie de las tarjetas la tilde va en el
+color del negocio.
+
+**Pantalla de inicio.** En Android el manifest lo genera Supabase (`get_manifest`). En iPhone el icono guarda el enlace
+personal de la tarjeta, porque allí la app no comparte datos con Safari.
 
 **Registro.** El cliente escribe nombre y teléfono, y el personal pone el PIN. Si el teléfono es nuevo en ese negocio,
 se crea la tarjeta con su primer sello; si ya tenía tarjeta, se recupera. Antes del PIN la respuesta es siempre la
@@ -117,14 +140,15 @@ tarjeta en ningún otro, borra también su teléfono. Las copias de seguridad de
 hasta que caducan.
 
 **Temas.** `js/theme.js` convierte los datos de cada negocio en variables CSS.
-- Para añadir una fuente o un icono: lista de `js/theme.js` **y** restricción de la tabla `businesses`. El icono necesita
+- Para añadir una fuente o un icono: lista de `js/theme.js` **y** restricción de la tabla `businesses`. La fuente necesita
+  además sus archivos en `fonts/` y su declaración en `css/fonts.css`. El icono necesita
   además su archivo en `img/icons/` y su nombre en `js/i18n.js`.
 - El tema por defecto está en `css/base.css` (`:root`) **y** en los `default` de `businesses`: cambia los dos.
 
 ## Reglas de seguridad
 
 - Nadie accede a las tablas directamente: solo a las funciones RPC.
-- El negocio solo ve el teléfono de clientes que han sellado allí y tienen el consentimiento activo.
+- El negocio solo ve el teléfono de clientes que han sellado allí y reciben sus ofertas.
 - Por tarjeta: 5 PIN fallidos en 10 minutos, o 15 en 24 horas, la bloquean.
 - Por negocio: con 40 fallos en una hora o 100 en 24 horas se paran los registros, las recuperaciones y las tarjetas
   sin sellos. Los clientes habituales siguen sellando.
